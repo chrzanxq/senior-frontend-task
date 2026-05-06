@@ -1,19 +1,14 @@
-<!--
-  Task 1 — Refactoring:
-    • fmtTime() is duplicated here, in ChunkPanel.vue, and in SourcesView.vue.
-      Extract to src/utils/format.js and import it.
--->
 <template>
   <div class="chunk-panel">
     <div class="panel-header">
       <div class="panel-title">
-        <span class="type-badge type-procedure">Source Part</span>
+        <span class="type-badge type-procedure">{{ t('source_part_badge') }}</span>
         <h2>{{ part.title }}</h2>
         <p class="summary">
           {{ part.source_name }} · Part {{ part.part_index }}{{ timeRange }}{{ langSuffix }}
         </p>
       </div>
-      <button class="close-btn" title="Close" @click="emit('close')">&#x2715;</button>
+      <button class="close-btn" :title="t('close')" @click="emit('close')">&#x2715;</button>
     </div>
     <div class="panel-body">
       <div class="markdown-content" v-html="parsedBody" />
@@ -24,14 +19,10 @@
 <script setup>
 import { computed } from 'vue'
 import { marked } from 'marked'
+import { useI18n } from 'vue-i18n'
+import { fmtTime } from '../utils/format.js'
 
-// Task 1: extract to src/utils/format.js (also in ChunkPanel.vue and SourcesView.vue)
-function fmtTime(secs) {
-  if (secs == null) return null
-  const m = Math.floor(secs / 60)
-  const s = Math.floor(secs % 60)
-  return `${m}:${String(s).padStart(2, '0')}`
-}
+const { t } = useI18n()
 
 const props = defineProps({
   part: { type: Object, required: true },
