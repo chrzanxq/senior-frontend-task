@@ -3,23 +3,32 @@
     <header class="app-header">
       <h1>Wiki Knowledge Graph</h1>
       <nav class="tabs">
-        <button :class="['tab', { active: tab === 'graph' }]" @click="tab = 'graph'">Graph</button>
-        <button :class="['tab', { active: tab === 'sources' }]" @click="tab = 'sources'">Source Files</button>
+        <button :class="['tab', { active: tab === 'graph' }]" @click="tab = 'graph'">{{ t('tab_graph') }}</button>
+        <button :class="['tab', { active: tab === 'sources' }]" @click="tab = 'sources'">{{ t('tab_sources') }}</button>
       </nav>
-      <span v-if="tab === 'graph'" class="status">
-        {{ graphData.nodes.length }} chunks · {{ graphData.links.length }} links
-      </span>
 
-      <!--
-        TODO Task 3 — Live Graph Search
-        Add a search <input> here. Pass the query string down to <Graph> as a
-        new `filterQuery` prop. When the query is non-empty:
-          • Nodes whose title matches (case-insensitive) render at full opacity.
-          • All other nodes are dimmed to ~20% opacity inside nodeCanvasObject.
-          • Show "N matches" count here and an × clear button.
-        Keyboard: "/" focuses the input; Escape clears it.
-        Hint: no re-init needed — the canvas loop already reads props every frame.
-      -->
+      <template v-if="tab === 'graph'">
+        <div class="search-box">
+          <input
+            ref="searchInputEl"
+            v-model="searchQuery"
+            class="search-input"
+            :placeholder="t('search_placeholder')"
+            @keydown.escape="searchQuery = ''"
+          />
+          <span v-if="searchQuery" class="search-matches">{{ t('search_matches', searchMatchCount) }}</span>
+          <button v-if="searchQuery" class="search-clear" @click="searchQuery = ''">&#x2715;</button>
+        </div>
+        <span class="status">
+          {{ t('chunks_count', graphData.nodes.length) }} · {{ t('links_count', graphData.links.length) }}
+        </span>
+      </template>
+
+      <div class="lang-switcher">
+        <button :class="['lang-btn', { active: locale === 'en' }]" @click="locale = 'en'">EN</button>
+        <span class="lang-sep">|</span>
+        <button :class="['lang-btn', { active: locale === 'pl' }]" @click="locale = 'pl'">PL</button>
+      </div>
     </header>
 
     <div v-if="tab === 'graph'" class="app-body">
@@ -27,18 +36,20 @@
         <Graph
           :data="graphData"
           :selected-slug="selectedSlug"
+          :filter-query="searchQuery"
           @select="onSelect"
+          @search-matches="searchMatchCount = $event"
         />
       </div>
       <div :class="['detail-pane', { open: !!selectedSlug }]">
-        <div v-if="chunkLoading" class="panel-loading">Loading…</div>
+        <div v-if="chunkLoading" class="panel-loading">{{ t('loading') }}</div>
         <ChunkPanel
           v-else-if="chunk"
           :chunk="chunk"
           @navigate="selectedSlug = $event"
           @close="selectedSlug = null"
         />
-        <div v-else class="empty-state">Select a node to explore</div>
+        <div v-else class="empty-state">{{ t('empty_state') }}</div>
       </div>
     </div>
 
@@ -47,16 +58,22 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { graphData, getChunk } from './data/mock.js'
 import Graph from './components/Graph.vue'
 import ChunkPanel from './components/ChunkPanel.vue'
 import SourcesView from './components/SourcesView.vue'
 
+const { t, locale } = useI18n()
+
 const tab = ref('graph')
 const selectedSlug = ref(null)
 const chunk = ref(null)
 const chunkLoading = ref(false)
+const searchQuery = ref('')
+const searchMatchCount = ref(0)
+const searchInputEl = ref(null)
 
 function onSelect(slug) {
   selectedSlug.value = selectedSlug.value === slug ? null : slug
@@ -69,4 +86,13 @@ watch(selectedSlug, async (slug) => {
   chunk.value = getChunk(slug)
   chunkLoading.value = false
 })
+
+function focusSearch(e) {
+  if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && tab.value === 'graph') {
+    e.preventDefault()
+    searchInputEl.value?.focus()
+  }
+}
+
+window.addEventListener('keydown', focusSearch)
 </script>

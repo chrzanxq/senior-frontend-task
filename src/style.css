@@ -42,7 +42,6 @@ body {
 .status {
   font-size: 12px;
   color: #666;
-  margin-left: auto;
   white-space: nowrap;
 }
 
@@ -375,3 +374,111 @@ a {
 .part-row { cursor: pointer; }
 .part-row:hover td { background: #1a2a50; }
 .part-row.selected td { background: #0f3460; }
+
+/* ── Graph controls (Path button) ────────────────────────────────────────── */
+
+.graph-controls {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+}
+
+.path-btn {
+  background: #16213e;
+  border: 1px solid #0f3460;
+  color: #aaa;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+.path-btn:hover { background: #1a2a50; color: #ddd; }
+.path-btn.active {
+  background: #0f3460;
+  border-color: #ffd700;
+  color: #ffd700;
+}
+
+.no-path-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(22, 33, 62, 0.92);
+  border: 1px solid #0f3460;
+  border-radius: 6px;
+  color: #e0e0e0;
+  font-size: 14px;
+  padding: 14px 28px;
+  pointer-events: none;
+}
+
+/* ── Search box ──────────────────────────────────────────────────────────── */
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.search-input {
+  background: #0f1e38;
+  border: 1px solid #0f3460;
+  border-radius: 4px;
+  color: #e0e0e0;
+  font-size: 12px;
+  padding: 4px 10px;
+  width: 160px;
+  outline: none;
+  transition: border-color 0.1s;
+}
+.search-input:focus { border-color: #4f8ef7; }
+.search-input::placeholder { color: #555; }
+
+.search-matches {
+  font-size: 11px;
+  color: #4f8ef7;
+  white-space: nowrap;
+}
+
+.search-clear {
+  background: none;
+  border: none;
+  color: #666;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+.search-clear:hover { color: #ddd; }
+
+/* ── Language switcher ───────────────────────────────────────────────────── */
+
+.lang-switcher {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.lang-btn {
+  background: none;
+  border: none;
+  color: #666;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 4px;
+  letter-spacing: 0.5px;
+  transition: color 0.1s;
+}
+.lang-btn:hover { color: #ccc; }
+.lang-btn.active { color: #e0e0e0; }
+
+.lang-sep {
+  font-size: 11px;
+  color: #444;
+}
